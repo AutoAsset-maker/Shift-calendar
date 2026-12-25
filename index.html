@@ -7,378 +7,556 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="교대근무표" />
   <meta name="theme-color" content="#ffffff" />
-  <title>4조 2교대 근무 스케줄러</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Inter & Noto Sans KR Font -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <title>4조 2교대 스케줄러</title>
   <style>
     * {
-      -webkit-tap-highlight-color: transparent;
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
     }
+
     body {
-      font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #f3f4f6;
-      color: #1f2937;
       margin: 0;
       padding: 0;
-      overscroll-behavior-y: none;
-    }
-    /* 주간(M), 야간(N), 잔업(M잔/N잔), 휴무(휴) 스타일 */
-    .badge-m {
-      background-color: #F4D000;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      background-color: #f4f6f8;
       color: #1f2937;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
     }
-    .badge-n {
-      background-color: #374151;
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      background-color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.05);
+      user-select: none;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px 10px;
+      border-bottom: 1px solid #eef0f3;
+      position: sticky;
+      top: 0;
+      background: #ffffff;
+      z-index: 10;
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border: none;
+      background: #f3f4f6;
+      border-radius: 10px;
+      font-size: 16px;
+      color: #374151;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-btn:active {
+      background: #e5e7eb;
+    }
+
+    .month-title-btn {
+      border: none;
+      background: transparent;
+      font-size: 20px;
+      font-weight: 700;
+      color: #111827;
+      padding: 6px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .month-title-btn:active {
+      background: #f3f4f6;
+    }
+
+    .month-title-btn .caret {
+      font-size: 12px;
+      color: #6b7280;
+    }
+
+    .today-btn {
+      border: none;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .today-btn.active {
+      background: #ef4444;
       color: #ffffff;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.14);
     }
-    .badge-m-ot {
-      background-color: #FDE047;
-      color: #78350F;
-      border: 2px solid #F97316;
-      box-shadow: 0 1px 3px rgba(249,115,22,0.22);
+
+    .today-btn.inactive {
+      background: #f3f4f6;
+      color: #9ca3af;
+      cursor: default;
     }
-    .badge-n-ot {
-      background-color: #312E81;
-      color: #FFFFFF;
-      border: 2px solid #8B5CF6;
-      box-shadow: 0 1px 3px rgba(139,92,246,0.25);
+
+    /* Summary Bar */
+    .summary-bar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      padding: 10px 12px;
+      background: #fafafa;
+      border-bottom: 1px solid #eef0f3;
     }
+
+    .summary-item {
+      background: #ffffff;
+      border: 1px solid #eceef1;
+      border-radius: 10px;
+      padding: 6px 4px;
+      text-align: center;
+    }
+
+    .summary-label {
+      font-size: 11px;
+      color: #6b7280;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .summary-count {
+      font-size: 14px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .summary-item.m .summary-count { color: #b45309; }
+    .summary-item.n .summary-count { color: #1f2937; }
+    .summary-item.mot .summary-count { color: #ea580c; }
+    .summary-item.not .summary-count { color: #4338ca; }
+    .summary-item.off .summary-count { color: #9ca3af; }
+
+    /* Calendar Area */
+    .calendar-wrapper {
+      flex: 1;
+      padding: 8px 8px 16px;
+      touch-action: pan-y;
+    }
+
+    .weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: #6b7280;
+      padding-bottom: 8px;
+    }
+
+    .weekdays .sun { color: #ef4444; }
+    .weekdays .sat { color: #3b82f6; }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .day-cell {
+      min-height: 76px;
+      border-radius: 12px;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      position: relative;
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: #ffffff;
+    }
+
+    .day-cell:active {
+      background: #f3f4f6;
+    }
+
+    .day-cell.other-month {
+      opacity: 0.35;
+    }
+
+    .day-cell.today {
+      border-color: #ef4444;
+      background: #fef2f2;
+    }
+
+    .day-num {
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #374151;
+    }
+
+    .day-cell.sun .day-num { color: #ef4444; }
+    .day-cell.sat .day-num { color: #3b82f6; }
+
+    .day-cell.today .day-num {
+      background: #ef4444;
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 1px 6px;
+    }
+
+    /* Shift Badges */
+    .badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      position: relative;
+    }
+
+    .badge.M {
+      background: #fde047;
+      color: #1f2937;
+    }
+
+    .badge.N {
+      background: #374151;
+      color: #ffffff;
+    }
+
+    .badge.OFF {
+      background: transparent;
+      color: #9ca3af;
+      font-weight: 600;
+    }
+
+    .badge.M_OT {
+      background: #fef08a;
+      color: #9a3412;
+      border: 2.5px solid #ea580c;
+    }
+
+    .badge.N_OT {
+      background: #312e81;
+      color: #ffffff;
+      border: 2.5px solid #818cf8;
+    }
+
     .ot-pill {
       position: absolute;
-      top: -4px;
-      right: -6px;
+      bottom: -4px;
+      right: -5px;
       font-size: 9px;
-      line-height: 1;
-      font-weight: 800;
-      padding: 2px 3px;
-      border-radius: 9999px;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.18);
-    }
-    .ot-pill-m {
-      background-color: #F97316;
-      color: #FFFFFF;
-    }
-    .ot-pill-n {
-      background-color: #8B5CF6;
-      color: #FFFFFF;
-    }
-    .text-off {
-      color: #B4535C;
       font-weight: 700;
-    }
-    /* 오늘 날짜 강조 */
-    .today-cell {
-      border: 2px solid #D9534F !important;
-      background-color: #EFF6FF !important;
-    }
-    .today-date-pill {
-      background-color: #D9534F;
-      color: #ffffff !important;
-      border-radius: 4px;
       padding: 1px 4px;
+      border-radius: 999px;
+      line-height: 1.2;
+      color: #ffffff;
     }
-    /* 달력 셀 터치 애니메이션 */
-    .day-cell {
-      transition: background-color 0.15s ease, transform 0.1s ease;
+
+    .badge.M_OT .ot-pill {
+      background: #ea580c;
     }
-    .day-cell:active {
-      background-color: #f3f4f6;
-      transform: scale(0.97);
+
+    .badge.N_OT .ot-pill {
+      background: #6366f1;
     }
-    /* 모달 애니메이션 */
-    @keyframes slideUp {
-      from { transform: translateY(20px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
+
+    .memo-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #10b981;
+      margin-top: 6px;
     }
-    .modal-animate {
-      animation: slideUp 0.2s ease-out forwards;
+
+    .hint-bar {
+      text-align: center;
+      font-size: 11px;
+      color: #9ca3af;
+      padding: 8px 0 18px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-backdrop.center {
+      align-items: center;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      background: #ffffff;
+      border-radius: 20px 20px 0 0;
+      padding: 20px 18px 26px;
+      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.12);
+    }
+
+    .modal-backdrop.center .modal-sheet {
+      width: calc(100% - 32px);
+      max-width: 340px;
+      border-radius: 20px;
+      padding: 20px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .close-btn {
+      border: none;
+      background: #f3f4f6;
+      color: #4b5563;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .shift-options {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .shift-opt-btn {
+      padding: 10px 6px;
+      border-radius: 12px;
+      border: 1.5px solid #e5e7eb;
+      background: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+      cursor: pointer;
+    }
+
+    .shift-opt-btn.selected {
+      border-color: #111827;
+      background: #111827;
+      color: #ffffff;
+    }
+
+    .shift-opt-btn.m-ot.selected {
+      border-color: #ea580c;
+      background: #ea580c;
+      color: #ffffff;
+    }
+
+    .shift-opt-btn.n-ot.selected {
+      border-color: #4338ca;
+      background: #4338ca;
+      color: #ffffff;
+    }
+
+    .memo-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 6px;
+    }
+
+    .memo-input {
+      width: 100%;
+      min-height: 76px;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      resize: vertical;
+      margin-bottom: 14px;
+    }
+
+    .save-btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: #111827;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Year-Month Picker */
+    .picker-controls {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .picker-select {
+      flex: 1;
+      padding: 10px 12px;
+      font-size: 16px;
+      font-weight: 600;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      background: #ffffff;
+      color: #111827;
     }
   </style>
 </head>
-<body class="min-h-screen flex justify-center items-start sm:py-4">
-
-  <!-- 앱 메인 컨테이너 (모바일 폭 최적화) -->
-  <div id="app" class="w-full max-w-md bg-white sm:rounded-3xl sm:shadow-xl min-h-screen sm:min-h-[820px] flex flex-col overflow-hidden border border-gray-100">
-
-    <!-- 상단 헤더: 연/월 표시, 이동 화살표, '오늘' 빠른 복귀 버튼 -->
-    <header class="px-4 pt-4 pb-3 border-b border-gray-100 bg-white sticky top-0 z-10">
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-0.5">
-          <button id="prevMonthBtn" aria-label="이전 달" class="p-2.5 rounded-full hover:bg-gray-100 active:bg-gray-200 text-gray-600 transition">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-            </svg>
-          </button>
-          <h1 id="monthTitle" class="text-xl font-bold tracking-tight text-gray-900 min-w-[96px] text-center">2026. 12</h1>
-          <button id="nextMonthBtn" aria-label="다음 달" class="p-2.5 rounded-full hover:bg-gray-100 active:bg-gray-200 text-gray-600 transition">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-            </svg>
-          </button>
-        </div>
-
-        <!-- 오늘로 돌아가기 버튼 (다른 달 볼 때 강조, 현재 달이면 흐리게 비활성화) -->
-        <button id="todayBtn" type="button" aria-label="오늘 날짜로 돌아가기" class="px-3.5 py-2 text-xs font-bold rounded-full transition flex items-center gap-1 shrink-0">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-          </svg>
-          <span>오늘</span>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="nav-group">
+        <button class="icon-btn" id="prevMonthBtn" aria-label="이전 달">‹</button>
+        <button class="month-title-btn" id="monthTitleBtn" aria-label="연월 선택">
+          <span id="monthTitleText">2026. 12</span>
+          <span class="caret">▼</span>
         </button>
+        <button class="icon-btn" id="nextMonthBtn" aria-label="다음 달">›</button>
       </div>
-
-      <!-- 요약 바: 오늘의 근무 & 이번 달 M / N / M잔 / N잔 / 휴 일수 -->
-      <div class="mt-3 space-y-2">
-        <!-- 오늘의 근무 카드 -->
-        <div class="bg-gray-50 rounded-2xl px-3.5 py-2.5 flex items-center justify-between border border-gray-100">
-          <div class="flex items-center gap-2">
-            <span class="text-[11px] font-semibold text-gray-500 bg-white px-2 py-0.5 rounded-full border border-gray-200">오늘</span>
-            <p id="todayDateSub" class="text-xs font-medium text-gray-500">-</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <p id="todayShiftText" class="text-sm font-bold text-gray-900">-</p>
-            <div id="todayShiftBadge" class="relative w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0">
-              -
-            </div>
-          </div>
-        </div>
-
-        <!-- 이번 달 근무 통계 (M, N, M잔, N잔, 휴 개별 표시) -->
-        <div class="grid grid-cols-5 gap-1.5 text-center">
-          <div class="bg-gray-50 rounded-xl py-1.5 px-1 border border-gray-100">
-            <div class="flex items-center justify-center gap-1 text-[10px] font-semibold text-gray-500">
-              <span class="w-2 h-2 rounded-full bg-[#F4D000]"></span>M
-            </div>
-            <p id="countM" class="text-sm font-bold text-gray-900 leading-tight mt-0.5">0</p>
-          </div>
-          <div class="bg-gray-50 rounded-xl py-1.5 px-1 border border-gray-100">
-            <div class="flex items-center justify-center gap-1 text-[10px] font-semibold text-gray-500">
-              <span class="w-2 h-2 rounded-full bg-[#374151]"></span>N
-            </div>
-            <p id="countN" class="text-sm font-bold text-gray-900 leading-tight mt-0.5">0</p>
-          </div>
-          <div class="bg-amber-50/70 rounded-xl py-1.5 px-1 border border-amber-200/70">
-            <div class="flex items-center justify-center gap-1 text-[10px] font-semibold text-amber-700">
-              <span class="w-2 h-2 rounded-full bg-[#F97316]"></span>M잔
-            </div>
-            <p id="countMOT" class="text-sm font-bold text-amber-900 leading-tight mt-0.5">0</p>
-          </div>
-          <div class="bg-violet-50/70 rounded-xl py-1.5 px-1 border border-violet-200/70">
-            <div class="flex items-center justify-center gap-1 text-[10px] font-semibold text-violet-700">
-              <span class="w-2 h-2 rounded-full bg-[#8B5CF6]"></span>N잔
-            </div>
-            <p id="countNOT" class="text-sm font-bold text-violet-900 leading-tight mt-0.5">0</p>
-          </div>
-          <div class="bg-red-50/50 rounded-xl py-1.5 px-1 border border-red-100">
-            <div class="flex items-center justify-center gap-1 text-[10px] font-semibold text-[#B4535C]">
-              <span class="w-2 h-2 rounded-full bg-[#B4535C]"></span>휴
-            </div>
-            <p id="countOff" class="text-sm font-bold text-[#B4535C] leading-tight mt-0.5">0</p>
-          </div>
-        </div>
-      </div>
+      <button class="today-btn inactive" id="todayBtn">오늘</button>
     </header>
 
-    <!-- 요일 헤더 -->
-    <div class="grid grid-cols-7 text-center py-2 text-xs font-semibold border-b border-gray-100 bg-white">
-      <div class="text-[#D9534F]">일</div>
-      <div class="text-gray-600">월</div>
-      <div class="text-gray-600">화</div>
-      <div class="text-gray-600">수</div>
-      <div class="text-gray-600">목</div>
-      <div class="text-gray-600">금</div>
-      <div class="text-[#2B6CB0]">토</div>
-    </div>
-
-    <!-- 달력 그리드 (좌우 스와이프 지원) -->
-    <main id="calendarContainer" class="flex-1 bg-white select-none">
-      <div id="calendarGrid" class="grid grid-cols-7 border-l border-gray-100">
-        <!-- JS로 동적 생성 -->
+    <section class="summary-bar">
+      <div class="summary-item m">
+        <span class="summary-label">M</span>
+        <span class="summary-count" id="countM">0</span>
       </div>
+      <div class="summary-item n">
+        <span class="summary-label">N</span>
+        <span class="summary-count" id="countN">0</span>
+      </div>
+      <div class="summary-item mot">
+        <span class="summary-label">M잔</span>
+        <span class="summary-count" id="countMOT">0</span>
+      </div>
+      <div class="summary-item not">
+        <span class="summary-label">N잔</span>
+        <span class="summary-count" id="countNOT">0</span>
+      </div>
+      <div class="summary-item off">
+        <span class="summary-label">휴</span>
+        <span class="summary-count" id="countOFF">0</span>
+      </div>
+    </section>
+
+    <main class="calendar-wrapper" id="calendarArea">
+      <div class="weekdays">
+        <div class="sun">일</div>
+        <div>월</div>
+        <div>화</div>
+        <div>수</div>
+        <div>목</div>
+        <div>금</div>
+        <div class="sat">토</div>
+      </div>
+      <div class="days-grid" id="daysGrid"></div>
     </main>
 
-    <!-- 하단 범례 및 홈 화면 추가 안내 -->
-    <footer class="p-3.5 bg-gray-50 border-t border-gray-100 space-y-2.5">
-      <div class="flex flex-wrap items-center justify-between gap-y-1.5 text-[11px] text-gray-500 px-1">
-        <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-          <span class="flex items-center gap-1">
-            <span class="w-4 h-4 rounded-full badge-m inline-flex items-center justify-center text-[9px] font-bold">M</span> 주간
-          </span>
-          <span class="flex items-center gap-1">
-            <span class="w-4 h-4 rounded-full badge-n inline-flex items-center justify-center text-[9px] font-bold">N</span> 야간
-          </span>
-          <span class="flex items-center gap-1">
-            <span class="relative w-4 h-4 rounded-full badge-m-ot inline-flex items-center justify-center text-[8px] font-bold">M<span class="absolute -top-1 -right-1.5 bg-[#F97316] text-white text-[7px] px-0.5 rounded-full leading-tight">잔</span></span> M잔업
-          </span>
-          <span class="flex items-center gap-1 pl-0.5">
-            <span class="relative w-4 h-4 rounded-full badge-n-ot inline-flex items-center justify-center text-[8px] font-bold">N<span class="absolute -top-1 -right-1.5 bg-[#8B5CF6] text-white text-[7px] px-0.5 rounded-full leading-tight">잔</span></span> N잔업
-          </span>
-          <span class="flex items-center gap-1 pl-0.5">
-            <span class="text-off text-[11px]">휴</span> 휴무
-          </span>
-        </div>
-        <span class="flex items-center gap-1">
-          <span class="w-1.5 h-1.5 rounded-full bg-blue-500 inline-block"></span> 메모
-        </span>
-      </div>
-
-      <!-- 홈 화면 추가 안내 아코디언 -->
-      <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
-        <button id="toggleGuideBtn" type="button" class="w-full px-3 py-2 text-left text-xs font-semibold text-gray-700 flex items-center justify-between hover:bg-gray-50 transition">
-          <span>📱 아이폰·안드로이드 홈 화면에 앱처럼 추가하기</span>
-          <svg id="guideChevron" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-400 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-          </svg>
-        </button>
-        <div id="guideContent" class="hidden px-3 pb-3 pt-1 text-[11px] text-gray-600 leading-relaxed border-t border-gray-100 space-y-1.5">
-          <p><strong class="text-gray-800">• 아이폰 (Safari):</strong> 하단 <strong>공유 버튼(□↑)</strong> → <strong>'홈 화면에 추가'</strong> 선택</p>
-          <p><strong class="text-gray-800">• 안드로이드 (Chrome):</strong> 우측 상단 <strong>메뉴(⋮)</strong> → <strong>'홈 화면에 추가'</strong> 또는 <strong>'앱 설치'</strong> 선택</p>
-          <p class="text-gray-400">※ 좌우로 밀어서 이전/다음 달로 이동할 수 있습니다. 광고 없음 · 모든 기록은 기기에 자동 저장됩니다.</p>
-        </div>
-      </div>
-    </footer>
+    <div class="hint-bar">좌우로 밀어 월 이동 · 날짜를 눌러 잔업/메모 입력</div>
   </div>
 
-  <!-- 날짜 클릭 시 근무 변경 & 메모 모달 -->
-  <div id="memoModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/40 backdrop-blur-[1px] p-0 sm:p-4">
-    <div class="modal-animate w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
-      <div class="flex items-start justify-between mb-3">
-        <div>
-          <div class="flex items-center gap-2">
-            <h2 id="modalDateTitle" class="text-lg font-bold text-gray-900">2026년 12월 25일 (금)</h2>
-            <span id="modalShiftBadge" class="px-2 py-0.5 rounded-full text-xs font-bold">M</span>
-          </div>
-          <p id="modalHolidayText" class="text-xs font-medium text-[#D9534F] mt-0.5 hidden"></p>
-        </div>
-        <button id="closeModalBtn" type="button" aria-label="닫기" class="p-1.5 rounded-full text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
+  <!-- Day Edit Modal -->
+  <div class="modal-backdrop" id="dayModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title" id="modalDateTitle">2026년 12월 25일</div>
+        <button class="close-btn" id="closeDayModalBtn">×</button>
       </div>
 
-      <!-- 근무 변경 / 잔업 선택 -->
-      <div class="mb-4">
-        <div class="flex items-center justify-between mb-1.5">
-          <span class="text-xs font-semibold text-gray-500">근무 변경 / 잔업 설정</span>
-          <span id="modalBaseInfo" class="text-[11px] font-medium text-gray-400">기본: M</span>
-        </div>
-        <div id="shiftOptionGroup" class="grid grid-cols-3 gap-2">
-          <button type="button" data-shift="AUTO" class="shift-opt py-2.5 px-2 rounded-xl text-xs font-bold border border-gray-200 bg-white text-gray-700 transition">
-            기본 스케줄
-          </button>
-          <button type="button" data-shift="M" class="shift-opt py-2.5 px-2 rounded-xl text-xs font-bold border border-gray-200 bg-white text-gray-700 transition">
-            M (주간)
-          </button>
-          <button type="button" data-shift="N" class="shift-opt py-2.5 px-2 rounded-xl text-xs font-bold border border-gray-200 bg-white text-gray-700 transition">
-            N (야간)
-          </button>
-          <button type="button" data-shift="M잔" class="shift-opt py-2.5 px-2 rounded-xl text-xs font-bold border border-gray-200 bg-white text-amber-800 transition">
-            M잔업
-          </button>
-          <button type="button" data-shift="N잔" class="shift-opt py-2.5 px-2 rounded-xl text-xs font-bold border border-gray-200 bg-white text-violet-800 transition">
-            N잔업
-          </button>
-          <button type="button" data-shift="휴" class="shift-opt py-2.5 px-2 rounded-xl text-xs font-bold border border-gray-200 bg-white text-[#B4535C] transition">
-            휴 (휴무)
-          </button>
-        </div>
+      <div class="shift-options" id="shiftOptions">
+        <button class="shift-opt-btn" data-shift="AUTO">기본 스케줄</button>
+        <button class="shift-opt-btn" data-shift="M">M</button>
+        <button class="shift-opt-btn" data-shift="N">N</button>
+        <button class="shift-opt-btn m-ot" data-shift="M_OT">M잔업</button>
+        <button class="shift-opt-btn n-ot" data-shift="N_OT">N잔업</button>
+        <button class="shift-opt-btn" data-shift="OFF">휴</button>
       </div>
 
-      <label for="memoInput" class="block text-xs font-semibold text-gray-500 mb-1.5">개인 메모</label>
-      <textarea
-        id="memoInput"
-        rows="3"
-        placeholder="예: 대타, 병원 예약, 약속 등 간단한 메모를 입력하세요."
-        class="w-full rounded-2xl border border-gray-200 bg-gray-50 p-3 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#F4D000] focus:border-transparent resize-none"
-      ></textarea>
-
-      <div class="mt-4 flex items-center justify-between gap-2">
-        <button id="deleteMemoBtn" type="button" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-[#D9534F] bg-red-50 hover:bg-red-100 transition hidden">
-          메모 삭제
-        </button>
-        <div class="flex items-center gap-2 ml-auto">
-          <button id="cancelMemoBtn" type="button" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 transition">
-            취소
-          </button>
-          <button id="saveMemoBtn" type="button" class="px-5 py-2.5 rounded-xl text-xs font-bold text-gray-900 bg-[#F4D000] hover:bg-[#e5c300] shadow-sm transition">
-            저장
-          </button>
-        </div>
-      </div>
+      <label class="memo-label" for="memoInput">메모</label>
+      <textarea class="memo-input" id="memoInput" placeholder="근무 관련 메모를 입력하세요"></textarea>
+      <button class="save-btn" id="saveDayBtn">저장</button>
     </div>
   </div>
 
-  <!-- 토스트 알림 -->
-  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-gray-900/90 text-white text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">
-    저장되었습니다.
+  <!-- Year-Month Picker Modal -->
+  <div class="modal-backdrop center" id="pickerModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title">연·월 이동</div>
+        <button class="close-btn" id="closePickerBtn">×</button>
+      </div>
+      <div class="picker-controls">
+        <select class="picker-select" id="yearSelect"></select>
+        <select class="picker-select" id="monthSelect"></select>
+      </div>
+      <button class="save-btn" id="applyPickerBtn">이동하기</button>
+    </div>
   </div>
 
   <script>
-    /**
-     * 4조 2교대 핵심 설정
-     * - 8일 주기 패턴: M(주간) -> M -> 휴 -> 휴 -> N(야간) -> N -> 휴 -> 휴
-     * - 기준일: 2026년 12월 24일 (목요일) = 인덱스 0 ('M' 첫째 날)
-     */
-    const SHIFT_PATTERN = ['M', 'M', '휴', '휴', 'N', 'N', '휴', '휴'];
-    const ANCHOR_DATE_UTC = Date.UTC(2026, 11, 24); // JS month: 11 = 12월
-    const MS_PER_DAY = 24 * 60 * 60 * 1000;
-    const STORAGE_KEY = 'shift_scheduler_4x2_memos_v1';
-    const CUSTOM_SHIFTS_KEY = 'shift_scheduler_4x2_custom_v1';
+    // 기준일: 2026-12-24 = M 첫째 날
+    // 8일 순환: M, M, 휴, 휴, N, N, 휴, 휴
+    const ANCHOR_DATE = new Date(2026, 11, 24);
+    const CYCLE = ['M', 'M', 'OFF', 'OFF', 'N', 'N', 'OFF', 'OFF'];
+    const STORAGE_KEY = 'shift_scheduler_v2_data';
 
-    // 한국 주요 법정공휴일
-    const HOLIDAYS = {
-      '01-01': '신정',
-      '03-01': '삼일절',
-      '05-05': '어린이날',
-      '06-06': '현충일',
-      '08-15': '광복절',
-      '10-03': '개천절',
-      '10-09': '한글날',
-      '12-25': '성탄절',
-      '2026-02-16': '설날 연휴',
-      '2026-02-17': '설날',
-      '2026-02-18': '설날 연휴',
-      '2026-03-02': '대체공휴일',
-      '2026-05-24': '부처님오신날',
-      '2026-05-25': '대체공휴일',
-      '2026-06-03': '지방선거',
-      '2026-08-17': '대체공휴일',
-      '2026-09-24': '추석 연휴',
-      '2026-09-25': '추석',
-      '2026-09-26': '추석 연휴',
-      '2026-10-05': '대체공휴일',
-      '2027-02-06': '설날 연휴',
-      '2027-02-07': '설날',
-      '2027-02-08': '설날 연휴',
-      '2027-02-09': '대체공휴일',
-      '2027-05-13': '부처님오신날',
-      '2027-08-16': '대체공휴일',
-      '2027-09-14': '추석 연휴',
-      '2027-09-15': '추석',
-      '2027-09-16': '추석 연휴',
-      '2027-10-04': '대체공휴일',
-      '2027-10-11': '대체공휴일',
-      '2027-12-27': '대체공휴일'
-    };
-
-    const DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
-
-    // 현재 표시 중인 연/월 (실제 오늘 날짜 기준 초기화)
     const today = new Date();
-    let currentYear = today.getFullYear();
-    let currentMonth = today.getMonth(); // 0-based
-    let selectedDateKey = null;
-    let selectedBaseShift = null;
-    let selectedChoice = 'AUTO'; // 'AUTO' | 'M' | 'N' | 'M잔' | 'N잔' | '휴'
+    const todayYear = today.getFullYear();
+    const todayMonth = today.getMonth();
+    const todayDate = today.getDate();
 
-    function loadMemos() {
+    let viewYear = todayYear;
+    let viewMonth = todayMonth;
+    let selectedDateKey = null;
+    let selectedOverride = 'AUTO';
+
+    const savedData = loadData();
+
+    function loadData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         return raw ? JSON.parse(raw) : {};
@@ -387,492 +565,282 @@
       }
     }
 
-    function saveMemos(memos) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(memos));
-      } catch (e) {
-        showToast('메모 저장에 실패했습니다.');
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(savedData));
+    }
+
+    function formatKey(y, m, d) {
+      const mm = String(m + 1).padStart(2, '0');
+      const dd = String(d).padStart(2, '0');
+      return `${y}-${mm}-${dd}`;
+    }
+
+    function getBaseShift(y, m, d) {
+      const target = new Date(y, m, d);
+      const diffMs = Date.UTC(y, m, d) - Date.UTC(ANCHOR_DATE.getFullYear(), ANCHOR_DATE.getMonth(), ANCHOR_DATE.getDate());
+      const diffDays = Math.round(diffMs / 86400000);
+      const idx = ((diffDays % 8) + 8) % 8;
+      return CYCLE[idx];
+    }
+
+    function getEffectiveShift(y, m, d) {
+      const key = formatKey(y, m, d);
+      const entry = savedData[key];
+      if (entry && entry.shift && entry.shift !== 'AUTO') {
+        return entry.shift;
       }
+      return getBaseShift(y, m, d);
     }
 
-    function loadCustomShifts() {
-      try {
-        const raw = localStorage.getItem(CUSTOM_SHIFTS_KEY);
-        return raw ? JSON.parse(raw) : {};
-      } catch (e) {
-        return {};
-      }
+    function renderBadgeHTML(shift) {
+      if (shift === 'M') return `<div class="badge M">M</div>`;
+      if (shift === 'N') return `<div class="badge N">N</div>`;
+      if (shift === 'OFF') return `<div class="badge OFF">휴</div>`;
+      if (shift === 'M_OT') return `<div class="badge M_OT">M<span class="ot-pill">잔</span></div>`;
+      if (shift === 'N_OT') return `<div class="badge N_OT">N<span class="ot-pill">잔</span></div>`;
+      return '';
     }
 
-    function saveCustomShifts(customShifts) {
-      try {
-        localStorage.setItem(CUSTOM_SHIFTS_KEY, JSON.stringify(customShifts));
-      } catch (e) {
-        showToast('근무 변경 저장에 실패했습니다.');
-      }
-    }
-
-    function formatDateKey(year, month, day) {
-      const m = String(month + 1).padStart(2, '0');
-      const d = String(day).padStart(2, '0');
-      return `${year}-${m}-${d}`;
-    }
-
-    function getHolidayName(year, month, day) {
-      const fullKey = formatDateKey(year, month, day);
-      if (HOLIDAYS[fullKey]) return HOLIDAYS[fullKey];
-      const mmdd = fullKey.slice(5);
-      return HOLIDAYS[mmdd] || null;
-    }
-
-    function getBaseShiftForDate(year, month, day) {
-      const targetUtc = Date.UTC(year, month, day);
-      const diffDays = Math.round((targetUtc - ANCHOR_DATE_UTC) / MS_PER_DAY);
-      const index = ((diffDays % SHIFT_PATTERN.length) + SHIFT_PATTERN.length) % SHIFT_PATTERN.length;
-      return SHIFT_PATTERN[index];
-    }
-
-    function getShiftForDate(year, month, day, customShifts) {
-      const map = customShifts || loadCustomShifts();
-      const dateKey = formatDateKey(year, month, day);
-      if (map[dateKey]) return map[dateKey];
-      return getBaseShiftForDate(year, month, day);
-    }
-
-    function getShiftLabel(shift) {
-      if (shift === 'M') return '주간 (M)';
-      if (shift === 'N') return '야간 (N)';
-      if (shift === 'M잔') return '주간 잔업 (M잔)';
-      if (shift === 'N잔') return '야간 잔업 (N잔)';
-      return '휴무 (휴)';
-    }
-
-    function isToday(year, month, day) {
-      return (
-        year === today.getFullYear() &&
-        month === today.getMonth() &&
-        day === today.getDate()
-      );
-    }
-
-    function isViewingCurrentMonth() {
-      return (
-        currentYear === today.getFullYear() &&
-        currentMonth === today.getMonth()
-      );
-    }
-
-    // 근무 배지 DOM 생성 (달력 셀 및 오늘 카드 공용)
-    function createShiftBadgeElement(shift, size = 'md') {
-      const isSmall = size === 'sm';
-      const baseCircle = isSmall ? 'w-8 h-8 text-xs' : 'w-9 h-9 text-sm';
-
-      if (shift === 'M') {
-        const el = document.createElement('div');
-        el.className = `${baseCircle} rounded-full badge-m flex items-center justify-center font-bold`;
-        el.textContent = 'M';
-        return el;
-      }
-      if (shift === 'N') {
-        const el = document.createElement('div');
-        el.className = `${baseCircle} rounded-full badge-n flex items-center justify-center font-bold`;
-        el.textContent = 'N';
-        return el;
-      }
-      if (shift === 'M잔') {
-        const el = document.createElement('div');
-        el.className = `relative ${baseCircle} rounded-full badge-m-ot flex items-center justify-center font-bold`;
-        el.textContent = 'M';
-        const pill = document.createElement('span');
-        pill.className = 'ot-pill ot-pill-m';
-        pill.textContent = '잔';
-        el.appendChild(pill);
-        return el;
-      }
-      if (shift === 'N잔') {
-        const el = document.createElement('div');
-        el.className = `relative ${baseCircle} rounded-full badge-n-ot flex items-center justify-center font-bold`;
-        el.textContent = 'N';
-        const pill = document.createElement('span');
-        pill.className = 'ot-pill ot-pill-n';
-        pill.textContent = '잔';
-        el.appendChild(pill);
-        return el;
-      }
-      const offEl = document.createElement('span');
-      offEl.className = 'text-off text-[13px] tracking-tight';
-      offEl.textContent = '휴';
-      return offEl;
-    }
-
-    // 토스트 표시
-    let toastTimer = null;
-    function showToast(message) {
-      const toast = document.getElementById('toast');
-      toast.textContent = message;
-      toast.classList.remove('opacity-0');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.add('opacity-0');
-      }, 1800);
-    }
-
-    // '오늘' 빠른 복귀 버튼 상태 업데이트
-    function updateTodayButtonState() {
+    function updateTodayButton() {
       const btn = document.getElementById('todayBtn');
-      const onCurrentMonth = isViewingCurrentMonth();
-
-      if (onCurrentMonth) {
+      const isCurrentMonth = viewYear === todayYear && viewMonth === todayMonth;
+      if (isCurrentMonth) {
+        btn.className = 'today-btn inactive';
         btn.disabled = true;
-        btn.className = 'px-3.5 py-2 text-xs font-semibold rounded-full bg-gray-100 text-gray-400 cursor-default flex items-center gap-1 shrink-0 transition';
       } else {
+        btn.className = 'today-btn active';
         btn.disabled = false;
-        btn.className = 'px-3.5 py-2 text-xs font-bold rounded-full bg-[#D9534F] text-white hover:bg-[#c64541] active:scale-95 shadow-sm flex items-center gap-1 shrink-0 transition';
       }
     }
 
-    // 상단 '오늘의 근무' 카드 렌더링
-    function renderTodayCard() {
-      const y = today.getFullYear();
-      const m = today.getMonth();
-      const d = today.getDate();
-      const dayName = DAY_NAMES[today.getDay()];
-      const todayShift = getShiftForDate(y, m, d);
-
-      document.getElementById('todayDateSub').textContent = `${m + 1}월 ${d}일 (${dayName})`;
-      document.getElementById('todayShiftText').textContent = getShiftLabel(todayShift);
-
-      const badgeWrap = document.getElementById('todayShiftBadge');
-      badgeWrap.innerHTML = '';
-      badgeWrap.className = 'flex items-center justify-center shrink-0';
-      badgeWrap.appendChild(createShiftBadgeElement(todayShift, 'sm'));
-    }
-
-    // 달력 전체 렌더링
     function renderCalendar() {
-      const grid = document.getElementById('calendarGrid');
-      const title = document.getElementById('monthTitle');
-      const memos = loadMemos();
-      const customShifts = loadCustomShifts();
+      document.getElementById('monthTitleText').textContent = `${viewYear}. ${String(viewMonth + 1).padStart(2, '0')}`;
+      updateTodayButton();
 
-      title.textContent = `${currentYear}. ${String(currentMonth + 1).padStart(2, '0')}`;
-      updateTodayButtonState();
+      const grid = document.getElementById('daysGrid');
       grid.innerHTML = '';
 
-      const firstDayOfWeek = new Date(currentYear, currentMonth, 1).getDay();
-      const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
-      const prevMonthDays = new Date(currentYear, currentMonth, 0).getDate();
-      const totalCells = Math.ceil((firstDayOfWeek + daysInMonth) / 7) * 7;
+      const firstDayOfMonth = new Date(viewYear, viewMonth, 1).getDay();
+      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+      const daysInPrevMonth = new Date(viewYear, viewMonth, 0).getDate();
 
-      let countM = 0;
-      let countN = 0;
-      let countMOT = 0;
-      let countNOT = 0;
-      let countOff = 0;
+      const counts = { M: 0, N: 0, M_OT: 0, N_OT: 0, OFF: 0 };
+
+      const totalCells = Math.ceil((firstDayOfMonth + daysInMonth) / 7) * 7;
 
       for (let i = 0; i < totalCells; i++) {
-        let cellYear = currentYear;
-        let cellMonth = currentMonth;
-        let cellDay;
+        let cellYear = viewYear;
+        let cellMonth = viewMonth;
+        let cellDay = 1;
         let isOtherMonth = false;
 
-        if (i < firstDayOfWeek) {
-          cellDay = prevMonthDays - firstDayOfWeek + 1 + i;
-          cellMonth -= 1;
+        if (i < firstDayOfMonth) {
+          isOtherMonth = true;
+          cellMonth = viewMonth - 1;
           if (cellMonth < 0) {
             cellMonth = 11;
             cellYear -= 1;
           }
+          cellDay = daysInPrevMonth - firstDayOfMonth + 1 + i;
+        } else if (i >= firstDayOfMonth + daysInMonth) {
           isOtherMonth = true;
-        } else if (i >= firstDayOfWeek + daysInMonth) {
-          cellDay = i - (firstDayOfWeek + daysInMonth) + 1;
-          cellMonth += 1;
+          cellMonth = viewMonth + 1;
           if (cellMonth > 11) {
             cellMonth = 0;
             cellYear += 1;
           }
-          isOtherMonth = true;
+          cellDay = i - (firstDayOfMonth + daysInMonth) + 1;
         } else {
-          cellDay = i - firstDayOfWeek + 1;
+          cellDay = i - firstDayOfMonth + 1;
         }
 
-        const dateKey = formatDateKey(cellYear, cellMonth, cellDay);
-        const baseShift = getBaseShiftForDate(cellYear, cellMonth, cellDay);
-        const isCustom = Boolean(customShifts[dateKey]);
-        const shift = isCustom ? customShifts[dateKey] : baseShift;
-
-        if (!isOtherMonth) {
-          if (shift === 'M') countM++;
-          else if (shift === 'N') countN++;
-          else if (shift === 'M잔') countMOT++;
-          else if (shift === 'N잔') countNOT++;
-          else countOff++;
+        const shift = getEffectiveShift(cellYear, cellMonth, cellDay);
+        if (!isOtherMonth && counts[shift] !== undefined) {
+          counts[shift]++;
         }
 
-        const dayOfWeek = i % 7;
-        const holiday = getHolidayName(cellYear, cellMonth, cellDay);
-        const hasMemo = Boolean(memos[dateKey] && memos[dateKey].trim().length > 0);
-        const todayFlag = isToday(cellYear, cellMonth, cellDay);
+        const key = formatKey(cellYear, cellMonth, cellDay);
+        const hasMemo = savedData[key] && savedData[key].memo && savedData[key].memo.trim() !== '';
 
-        const cell = document.createElement('button');
-        cell.type = 'button';
-        cell.className = [
-          'day-cell relative flex flex-col items-center justify-between',
-          'min-h-[78px] sm:min-h-[86px] p-1 border-r border-b border-gray-100',
-          'focus:outline-none text-left',
-          isOtherMonth ? 'opacity-35 bg-gray-50/40' : 'bg-white',
-          todayFlag ? 'today-cell z-[1]' : ''
-        ].join(' ');
+        const dow = i % 7;
+        const isToday = cellYear === todayYear && cellMonth === todayMonth && cellDay === todayDate;
 
-        // 상단 행: 날짜 + 공휴일
-        const topRow = document.createElement('div');
-        topRow.className = 'w-full flex items-center justify-between px-0.5';
+        const cell = document.createElement('div');
+        cell.className = 'day-cell';
+        if (isOtherMonth) cell.classList.add('other-month');
+        if (dow === 0) cell.classList.add('sun');
+        if (dow === 6) cell.classList.add('sat');
+        if (isToday) cell.classList.add('today');
 
-        const dateSpan = document.createElement('span');
-        dateSpan.textContent = cellDay;
-        dateSpan.className = 'text-[11px] font-semibold leading-none';
+        cell.innerHTML = `
+          <div class="day-num">${cellDay}</div>
+          ${renderBadgeHTML(shift)}
+          ${hasMemo ? '<div class="memo-dot"></div>' : ''}
+        `;
 
-        if (todayFlag) {
-          dateSpan.classList.add('today-date-pill');
-        } else if (dayOfWeek === 0 || holiday) {
-          dateSpan.classList.add('text-[#D9534F]');
-        } else if (dayOfWeek === 6) {
-          dateSpan.classList.add('text-[#2B6CB0]');
-        } else {
-          dateSpan.classList.add('text-gray-700');
-        }
-
-        topRow.appendChild(dateSpan);
-
-        if (holiday) {
-          const holSpan = document.createElement('span');
-          holSpan.textContent = holiday;
-          holSpan.className = [
-            'text-[9px] font-medium truncate max-w-[38px] leading-none',
-            todayFlag ? 'bg-[#D9534F] text-white px-1 py-0.5 rounded-sm' : 'text-[#D9534F]'
-          ].join(' ');
-          topRow.appendChild(holSpan);
-        }
-
-        cell.appendChild(topRow);
-
-        // 중앙 근무 배지
-        const shiftWrap = document.createElement('div');
-        shiftWrap.className = 'flex-1 flex items-center justify-center w-full';
-        shiftWrap.appendChild(createShiftBadgeElement(shift, 'md'));
-        cell.appendChild(shiftWrap);
-
-        // 하단 메모 / 수동 변경 점 표시
-        const dotRow = document.createElement('div');
-        dotRow.className = 'h-2 flex items-center justify-center gap-1';
-        if (hasMemo) {
-          const dot = document.createElement('span');
-          dot.className = 'w-1.5 h-1.5 rounded-full bg-blue-500';
-          dotRow.appendChild(dot);
-        }
-        if (isCustom && shift !== 'M잔' && shift !== 'N잔') {
-          const customDot = document.createElement('span');
-          customDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
-          dotRow.appendChild(customDot);
-        }
-        cell.appendChild(dotRow);
-
-        cell.addEventListener('click', () => {
-          openMemoModal(cellYear, cellMonth, cellDay, shift, baseShift, isCustom, holiday);
-        });
-
+        cell.addEventListener('click', () => openDayModal(cellYear, cellMonth, cellDay));
         grid.appendChild(cell);
       }
 
-      document.getElementById('countM').textContent = countM;
-      document.getElementById('countN').textContent = countN;
-      document.getElementById('countMOT').textContent = countMOT;
-      document.getElementById('countNOT').textContent = countNOT;
-      document.getElementById('countOff').textContent = countOff;
-    }
-
-    // 모달 근무 선택 UI 업데이트
-    function updateModalShiftUI(choice) {
-      selectedChoice = choice;
-      const effectiveShift = choice === 'AUTO' ? selectedBaseShift : choice;
-
-      const badge = document.getElementById('modalShiftBadge');
-      badge.textContent = effectiveShift === '휴' ? '휴무' : effectiveShift;
-      badge.className = 'px-2 py-0.5 rounded-full text-xs font-bold';
-      if (effectiveShift === 'M') badge.classList.add('badge-m');
-      else if (effectiveShift === 'N') badge.classList.add('badge-n');
-      else if (effectiveShift === 'M잔') badge.classList.add('badge-m-ot');
-      else if (effectiveShift === 'N잔') badge.classList.add('badge-n-ot');
-      else badge.classList.add('bg-red-50', 'text-off', 'border', 'border-red-100');
-
-      const buttons = document.querySelectorAll('.shift-opt');
-      buttons.forEach((btn) => {
-        const val = btn.dataset.shift;
-        btn.className = 'shift-opt py-2.5 px-2 rounded-xl text-xs font-bold border transition';
-        if (val === choice) {
-          if (val === 'AUTO') btn.classList.add('bg-gray-900', 'text-white', 'border-gray-900', 'shadow-sm');
-          else if (val === 'M') btn.classList.add('bg-[#F4D000]', 'text-gray-900', 'border-[#e5c300]', 'shadow-sm');
-          else if (val === 'N') btn.classList.add('bg-[#374151]', 'text-white', 'border-[#1f2937]', 'shadow-sm');
-          else if (val === 'M잔') btn.classList.add('bg-[#FDE047]', 'text-[#78350F]', 'border-[#F97316]', 'ring-1', 'ring-[#F97316]');
-          else if (val === 'N잔') btn.classList.add('bg-[#312E81]', 'text-white', 'border-[#8B5CF6]', 'ring-1', 'ring-[#8B5CF6]');
-          else btn.classList.add('bg-red-50', 'text-off', 'border-red-300', 'shadow-sm');
-        } else {
-          btn.classList.add('bg-white', 'border-gray-200', 'hover:bg-gray-50');
-          if (val === 'M잔') btn.classList.add('text-amber-800');
-          else if (val === 'N잔') btn.classList.add('text-violet-800');
-          else if (val === '휴') btn.classList.add('text-[#B4535C]');
-          else btn.classList.add('text-gray-700');
-        }
-      });
-    }
-
-    // 메모 및 근무 변경 모달 열기
-    function openMemoModal(year, month, day, shift, baseShift, isCustom, holiday) {
-      selectedDateKey = formatDateKey(year, month, day);
-      selectedBaseShift = baseShift;
-      const dayName = DAY_NAMES[new Date(year, month, day).getDay()];
-      const memos = loadMemos();
-      const existingMemo = memos[selectedDateKey] || '';
-
-      document.getElementById('modalDateTitle').textContent = `${year}년 ${month + 1}월 ${day}일 (${dayName})`;
-      document.getElementById('modalBaseInfo').textContent = `기본 패턴: ${baseShift}`;
-      updateModalShiftUI(isCustom ? shift : 'AUTO');
-
-      const holEl = document.getElementById('modalHolidayText');
-      if (holiday) {
-        holEl.textContent = `공휴일: ${holiday}`;
-        holEl.classList.remove('hidden');
-      } else {
-        holEl.classList.add('hidden');
-      }
-
-      document.getElementById('memoInput').value = existingMemo;
-      const deleteBtn = document.getElementById('deleteMemoBtn');
-      if (existingMemo.trim().length > 0) {
-        deleteBtn.classList.remove('hidden');
-      } else {
-        deleteBtn.classList.add('hidden');
-      }
-
-      const modal = document.getElementById('memoModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeMemoModal() {
-      const modal = document.getElementById('memoModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      selectedDateKey = null;
-      selectedBaseShift = null;
-      selectedChoice = 'AUTO';
+      document.getElementById('countM').textContent = counts.M;
+      document.getElementById('countN').textContent = counts.N;
+      document.getElementById('countMOT').textContent = counts.M_OT;
+      document.getElementById('countNOT').textContent = counts.N_OT;
+      document.getElementById('countOFF').textContent = counts.OFF;
     }
 
     function changeMonth(delta) {
-      currentMonth += delta;
-      if (currentMonth < 0) {
-        currentMonth = 11;
-        currentYear -= 1;
-      } else if (currentMonth > 11) {
-        currentMonth = 0;
-        currentYear += 1;
+      viewMonth += delta;
+      if (viewMonth < 0) {
+        viewMonth = 11;
+        viewYear -= 1;
+      } else if (viewMonth > 11) {
+        viewMonth = 0;
+        viewYear += 1;
       }
       renderCalendar();
     }
 
-    // 이벤트 바인딩
-    document.getElementById('prevMonthBtn').addEventListener('click', () => changeMonth(-1));
-    document.getElementById('nextMonthBtn').addEventListener('click', () => changeMonth(1));
-    document.getElementById('todayBtn').addEventListener('click', () => {
-      if (isViewingCurrentMonth()) return;
-      currentYear = today.getFullYear();
-      currentMonth = today.getMonth();
-      renderCalendar();
-      showToast('오늘 날짜로 돌아왔습니다.');
-    });
+    // Day Modal
+    const dayModal = document.getElementById('dayModal');
+    const memoInput = document.getElementById('memoInput');
+    const shiftOptionBtns = document.querySelectorAll('.shift-opt-btn');
 
-    document.getElementById('closeModalBtn').addEventListener('click', closeMemoModal);
-    document.getElementById('cancelMemoBtn').addEventListener('click', closeMemoModal);
-    document.getElementById('memoModal').addEventListener('click', (e) => {
-      if (e.target.id === 'memoModal') closeMemoModal();
-    });
+    function openDayModal(y, m, d) {
+      selectedDateKey = formatKey(y, m, d);
+      const entry = savedData[selectedDateKey] || {};
+      selectedOverride = entry.shift || 'AUTO';
 
-    document.querySelectorAll('.shift-opt').forEach((btn) => {
+      const base = getBaseShift(y, m, d);
+      const baseLabel = base === 'OFF' ? '휴' : base;
+      document.getElementById('modalDateTitle').textContent = `${y}년 ${m + 1}월 ${d}일 (기본: ${baseLabel})`;
+
+      memoInput.value = entry.memo || '';
+      updateShiftOptionUI();
+      dayModal.classList.add('open');
+    }
+
+    function closeDayModal() {
+      dayModal.classList.remove('open');
+    }
+
+    function updateShiftOptionUI() {
+      shiftOptionBtns.forEach(btn => {
+        btn.classList.toggle('selected', btn.dataset.shift === selectedOverride);
+      });
+    }
+
+    shiftOptionBtns.forEach(btn => {
       btn.addEventListener('click', () => {
-        updateModalShiftUI(btn.dataset.shift);
+        selectedOverride = btn.dataset.shift;
+        updateShiftOptionUI();
       });
     });
 
-    document.getElementById('saveMemoBtn').addEventListener('click', () => {
+    document.getElementById('saveDayBtn').addEventListener('click', () => {
       if (!selectedDateKey) return;
-      const memos = loadMemos();
-      const customShifts = loadCustomShifts();
-      const val = document.getElementById('memoInput').value.trim();
+      const memo = memoInput.value.trim();
 
-      if (val) {
-        memos[selectedDateKey] = val;
+      if (selectedOverride === 'AUTO' && memo === '') {
+        delete savedData[selectedDateKey];
       } else {
-        delete memos[selectedDateKey];
+        savedData[selectedDateKey] = {
+          shift: selectedOverride,
+          memo: memo
+        };
       }
+      saveData();
+      closeDayModal();
+      renderCalendar();
+    });
 
-      if (selectedChoice === 'AUTO') {
-        delete customShifts[selectedDateKey];
-      } else {
-        customShifts[selectedDateKey] = selectedChoice;
+    document.getElementById('closeDayModalBtn').addEventListener('click', closeDayModal);
+    dayModal.addEventListener('click', (e) => {
+      if (e.target === dayModal) closeDayModal();
+    });
+
+    // Year-Month Picker Modal
+    const pickerModal = document.getElementById('pickerModal');
+    const yearSelect = document.getElementById('yearSelect');
+    const monthSelect = document.getElementById('monthSelect');
+
+    function initPickerOptions() {
+      yearSelect.innerHTML = '';
+      for (let y = todayYear - 10; y <= todayYear + 15; y++) {
+        const opt = document.createElement('option');
+        opt.value = y;
+        opt.textContent = `${y}년`;
+        yearSelect.appendChild(opt);
       }
+      monthSelect.innerHTML = '';
+      for (let m = 0; m < 12; m++) {
+        const opt = document.createElement('option');
+        opt.value = m;
+        opt.textContent = `${m + 1}월`;
+        monthSelect.appendChild(opt);
+      }
+    }
 
-      saveMemos(memos);
-      saveCustomShifts(customShifts);
-      closeMemoModal();
-      renderTodayCard();
+    function openPickerModal() {
+      yearSelect.value = viewYear;
+      monthSelect.value = viewMonth;
+      pickerModal.classList.add('open');
+    }
+
+    function closePickerModal() {
+      pickerModal.classList.remove('open');
+    }
+
+    document.getElementById('monthTitleBtn').addEventListener('click', openPickerModal);
+    document.getElementById('closePickerBtn').addEventListener('click', closePickerModal);
+    pickerModal.addEventListener('click', (e) => {
+      if (e.target === pickerModal) closePickerModal();
+    });
+
+    document.getElementById('applyPickerBtn').addEventListener('click', () => {
+      viewYear = parseInt(yearSelect.value, 10);
+      viewMonth = parseInt(monthSelect.value, 10);
+      closePickerModal();
       renderCalendar();
-      showToast('저장되었습니다.');
     });
 
-    document.getElementById('deleteMemoBtn').addEventListener('click', () => {
-      if (!selectedDateKey) return;
-      const memos = loadMemos();
-      delete memos[selectedDateKey];
-      saveMemos(memos);
-      closeMemoModal();
+    // Nav buttons
+    document.getElementById('prevMonthBtn').addEventListener('click', () => changeMonth(-1));
+    document.getElementById('nextMonthBtn').addEventListener('click', () => changeMonth(1));
+    document.getElementById('todayBtn').addEventListener('click', () => {
+      if (viewYear === todayYear && viewMonth === todayMonth) return;
+      viewYear = todayYear;
+      viewMonth = todayMonth;
       renderCalendar();
-      showToast('메모가 삭제되었습니다.');
     });
 
-    // 홈 화면 추가 안내 아코디언
-    document.getElementById('toggleGuideBtn').addEventListener('click', () => {
-      const content = document.getElementById('guideContent');
-      const chevron = document.getElementById('guideChevron');
-      const isHidden = content.classList.contains('hidden');
-      content.classList.toggle('hidden');
-      chevron.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
-    });
-
-    // 좌우 스와이프로 월 이동
+    // Swipe gesture (disabled when modals are open)
+    const calendarArea = document.getElementById('calendarArea');
     let touchStartX = 0;
     let touchStartY = 0;
-    const calendarContainer = document.getElementById('calendarContainer');
 
-    calendarContainer.addEventListener('touchstart', (e) => {
-      if (e.touches.length === 1) {
-        touchStartX = e.touches[0].clientX;
-        touchStartY = e.touches[0].clientY;
-      }
+    calendarArea.addEventListener('touchstart', (e) => {
+      if (dayModal.classList.contains('open') || pickerModal.classList.contains('open')) return;
+      touchStartX = e.changedTouches[0].clientX;
+      touchStartY = e.changedTouches[0].clientY;
     }, { passive: true });
 
-    calendarContainer.addEventListener('touchend', (e) => {
-      if (e.changedTouches.length === 1) {
-        const dx = e.changedTouches[0].clientX - touchStartX;
-        const dy = e.changedTouches[0].clientY - touchStartY;
-        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-          if (dx < 0) changeMonth(1);
-          else changeMonth(-1);
+    calendarArea.addEventListener('touchend', (e) => {
+      if (dayModal.classList.contains('open') || pickerModal.classList.contains('open')) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+
+      // 가로 이동이 세로 이동보다 크고 50px 이상 밀었을 때만 월 전환
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx < 0) {
+          changeMonth(1);
+        } else {
+          changeMonth(-1);
         }
       }
     }, { passive: true });
 
-    // 초기 실행
-    renderTodayCard();
+    initPickerOptions();
     renderCalendar();
   </script>
 </body>
