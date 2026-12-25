@@ -1,9 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <link rel="icon" type="image/png" href="./icon.png" />
-  <link rel="apple-touch-icon" href="./icon.png" />
-  <link rel="apple-touch-icon-precomposed" href="./icon.png" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -11,6 +8,9 @@
   <meta name="apple-mobile-web-app-title" content="교대근무표" />
   <meta name="theme-color" content="#f8fafc" />
   <title>4조 2교대 스케줄러</title>
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon.png" />
+  <link rel="apple-touch-icon-precomposed" href="./icon.png" />
   <style>
     :root {
       --bg: #f1f5f9;
@@ -68,7 +68,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 16px 16px 12px;
+      padding: 16px 16px 10px;
       background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
@@ -160,14 +160,14 @@
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       gap: 6px;
-      padding: 4px 14px 14px;
+      padding: 4px 14px 10px;
     }
 
     .summary-item {
       background: #f8fafc;
       border: 1px solid #eef2f6;
       border-radius: 14px;
-      padding: 8px 4px;
+      padding: 7px 4px;
       text-align: center;
     }
 
@@ -176,11 +176,11 @@
       font-weight: 600;
       color: var(--muted);
       display: block;
-      margin-bottom: 2px;
+      margin-bottom: 1px;
     }
 
     .summary-count {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 800;
       color: var(--text);
     }
@@ -191,10 +191,89 @@
     .summary-item.not .summary-count { color: #4338ca; }
     .summary-item.off .summary-count { color: #94a3b8; }
 
+    /* Overtime Pay Card */
+    .pay-card {
+      margin: 0 14px 10px;
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 16px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    .pay-card:active {
+      transform: scale(0.99);
+    }
+
+    .pay-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .pay-period {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-bottom: 2px;
+    }
+
+    .pay-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .pay-total {
+      font-size: 22px;
+      font-weight: 800;
+      color: #fde047;
+      display: flex;
+      align-items: baseline;
+      gap: 2px;
+    }
+
+    .pay-total span {
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    .pay-details {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.7;
+    }
+
+    .pay-card.expanded .pay-details {
+      display: block;
+    }
+
+    .pay-detail-row {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .pay-detail-row strong {
+      color: #f8fafc;
+      font-weight: 700;
+    }
+
+    .pay-toggle-hint {
+      font-size: 10px;
+      color: #64748b;
+      text-align: right;
+      margin-top: 4px;
+    }
+
     /* Calendar Area */
     .calendar-wrapper {
       flex: 1;
-      padding: 4px 10px 12px;
+      padding: 4px 10px 10px;
       touch-action: pan-y;
     }
 
@@ -205,7 +284,7 @@
       font-size: 12px;
       font-weight: 700;
       color: #94a3b8;
-      padding: 4px 0 10px;
+      padding: 4px 0 8px;
       border-bottom: 1px solid #f1f5f9;
       margin-bottom: 6px;
     }
@@ -220,9 +299,9 @@
     }
 
     .day-cell {
-      min-height: 78px;
+      min-height: 76px;
       border-radius: 14px;
-      padding: 6px 2px 8px;
+      padding: 5px 2px 6px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -248,7 +327,7 @@
     .day-num {
       font-size: 12px;
       font-weight: 600;
-      margin-bottom: 7px;
+      margin-bottom: 5px;
       color: #334155;
       min-width: 22px;
       height: 22px;
@@ -258,8 +337,14 @@
       border-radius: 999px;
     }
 
-    .day-cell.sun .day-num { color: var(--sun); }
-    .day-cell.sat .day-num { color: var(--sat); }
+    .day-cell.sun .day-num,
+    .day-cell.holiday .day-num {
+      color: var(--sun);
+    }
+
+    .day-cell.sat .day-num {
+      color: var(--sat);
+    }
 
     .day-cell.today .day-num {
       background: var(--today);
@@ -270,8 +355,8 @@
 
     /* Shift Badges */
     .badge {
-      width: 35px;
-      height: 35px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       display: flex;
       align-items: center;
@@ -327,12 +412,23 @@
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
     }
 
-    .badge.M_OT .ot-pill {
-      background: var(--mot-border);
+    .badge.M_OT .ot-pill { background: var(--mot-border); }
+    .badge.N_OT .ot-pill { background: #6366f1; }
+
+    .hol-tag {
+      font-size: 9px;
+      font-weight: 700;
+      color: #ef4444;
+      margin-top: 3px;
+      line-height: 1;
+      max-width: 44px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
-    .badge.N_OT .ot-pill {
-      background: #6366f1;
+    .hol-tag.sub {
+      color: #2563eb;
     }
 
     .memo-dot {
@@ -340,7 +436,9 @@
       height: 5px;
       border-radius: 50%;
       background: #10b981;
-      margin-top: 7px;
+      position: absolute;
+      top: 6px;
+      right: 6px;
     }
 
     .hint-bar {
@@ -348,7 +446,7 @@
       font-size: 11px;
       font-weight: 500;
       color: #94a3b8;
-      padding: 10px 0 22px;
+      padding: 8px 0 20px;
     }
 
     /* Modals */
@@ -362,18 +460,10 @@
       align-items: flex-end;
       justify-content: center;
       z-index: 100;
-      opacity: 0;
-      transition: opacity 0.18s ease;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-      opacity: 1;
-    }
-
-    .modal-backdrop.center {
-      align-items: center;
-    }
+    .modal-backdrop.open { display: flex; }
+    .modal-backdrop.center { align-items: center; }
 
     .modal-sheet {
       width: 100%;
@@ -395,13 +485,20 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
     }
 
     .modal-title {
       font-size: 17px;
       font-weight: 800;
       color: var(--text);
+    }
+
+    .modal-sub {
+      font-size: 12px;
+      color: #ef4444;
+      font-weight: 600;
+      margin-bottom: 12px;
     }
 
     .close-btn {
@@ -413,9 +510,6 @@
       border-radius: 50%;
       font-size: 17px;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
 
     .shift-options {
@@ -434,7 +528,6 @@
       font-weight: 700;
       color: #334155;
       cursor: pointer;
-      transition: all 0.12s ease;
     }
 
     .shift-opt-btn.selected {
@@ -465,7 +558,7 @@
 
     .memo-input {
       width: 100%;
-      min-height: 82px;
+      min-height: 78px;
       border: 1.5px solid var(--border);
       border-radius: 14px;
       padding: 12px;
@@ -478,11 +571,6 @@
       outline: none;
     }
 
-    .memo-input:focus {
-      border-color: #94a3b8;
-      background: #ffffff;
-    }
-
     .save-btn {
       width: 100%;
       padding: 13px;
@@ -493,14 +581,8 @@
       font-size: 15px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.1s ease;
     }
 
-    .save-btn:active {
-      transform: scale(0.98);
-    }
-
-    /* Year-Month Picker */
     .picker-controls {
       display: flex;
       gap: 10px;
@@ -516,7 +598,6 @@
       border-radius: 12px;
       background: #f8fafc;
       color: var(--text);
-      outline: none;
     }
   </style>
 </head>
@@ -557,6 +638,18 @@
       </div>
     </section>
 
+    <section class="pay-card" id="payCard">
+      <div class="pay-card-top">
+        <div>
+          <div class="pay-period" id="payPeriodText">산정기간: 11.21 ~ 12.20</div>
+          <div class="pay-title" id="payTitleText">12월 25일 지급 예상 잔업환산</div>
+        </div>
+        <div class="pay-total" id="payTotalText">0<span>시간</span></div>
+      </div>
+      <div class="pay-toggle-hint" id="payToggleHint">눌러서 상세 내역 보기 ▼</div>
+      <div class="pay-details" id="payDetails"></div>
+    </section>
+
     <main class="calendar-wrapper" id="calendarArea">
       <div class="weekdays">
         <div class="sun">일</div>
@@ -580,6 +673,7 @@
         <div class="modal-title" id="modalDateTitle">2026년 12월 25일</div>
         <button class="close-btn" id="closeDayModalBtn">×</button>
       </div>
+      <div class="modal-sub" id="modalHolidayInfo" style="display:none;"></div>
 
       <div class="shift-options" id="shiftOptions">
         <button class="shift-opt-btn" data-shift="AUTO">기본 스케줄</button>
@@ -616,6 +710,73 @@
     const CYCLE = ['M', 'M', 'OFF', 'OFF', 'N', 'N', 'OFF', 'OFF'];
     const STORAGE_KEY = 'shift_scheduler_v2_data';
 
+    // 고정 공휴일 및 회사 휴일 (매년 동일)
+    const FIXED_HOLIDAYS = {
+      '01-01': '신정',
+      '03-01': '삼일절',
+      '05-01': '노동절',
+      '05-05': '어린이날',
+      '06-06': '현충일',
+      '08-15': '광복절',
+      '10-03': '개천절',
+      '10-09': '한글날',
+      '12-12': '창립일',
+      '12-25': '성탄절'
+    };
+
+    // 음력 명절/공휴일 (2025~2030년 내장)
+    // MAJOR: 설날·추석 3일 (26시간) / NORMAL: 부처님오신날 등 (20시간)
+    const LUNAR_HOLIDAYS = {
+      // 2025
+      '2025-01-28': { name: '설연휴', type: 'MAJOR' },
+      '2025-01-29': { name: '설날', type: 'MAJOR' },
+      '2025-01-30': { name: '설연휴', type: 'MAJOR' },
+      '2025-05-05': { name: '부처님', type: 'NORMAL' },
+      '2025-10-05': { name: '추석연휴', type: 'MAJOR' },
+      '2025-10-06': { name: '추석', type: 'MAJOR' },
+      '2025-10-07': { name: '추석연휴', type: 'MAJOR' },
+      // 2026
+      '2026-02-16': { name: '설연휴', type: 'MAJOR' },
+      '2026-02-17': { name: '설날', type: 'MAJOR' },
+      '2026-02-18': { name: '설연휴', type: 'MAJOR' },
+      '2026-05-24': { name: '부처님', type: 'NORMAL' },
+      '2026-09-24': { name: '추석연휴', type: 'MAJOR' },
+      '2026-09-25': { name: '추석', type: 'MAJOR' },
+      '2026-09-26': { name: '추석연휴', type: 'MAJOR' },
+      // 2027
+      '2027-02-06': { name: '설연휴', type: 'MAJOR' },
+      '2027-02-07': { name: '설날', type: 'MAJOR' },
+      '2027-02-08': { name: '설연휴', type: 'MAJOR' },
+      '2027-05-13': { name: '부처님', type: 'NORMAL' },
+      '2027-09-14': { name: '추석연휴', type: 'MAJOR' },
+      '2027-09-15': { name: '추석', type: 'MAJOR' },
+      '2027-09-16': { name: '추석연휴', type: 'MAJOR' },
+      // 2028
+      '2028-01-26': { name: '설연휴', type: 'MAJOR' },
+      '2028-01-27': { name: '설날', type: 'MAJOR' },
+      '2028-01-28': { name: '설연휴', type: 'MAJOR' },
+      '2028-05-02': { name: '부처님', type: 'NORMAL' },
+      '2028-10-02': { name: '추석연휴', type: 'MAJOR' },
+      '2028-10-03': { name: '추석', type: 'MAJOR' },
+      '2028-10-04': { name: '추석연휴', type: 'MAJOR' },
+      // 2029
+      '2029-02-12': { name: '설연휴', type: 'MAJOR' },
+      '2029-02-13': { name: '설날', type: 'MAJOR' },
+      '2029-02-14': { name: '설연휴', type: 'MAJOR' },
+      '2029-05-20': { name: '부처님', type: 'NORMAL' },
+      '2029-09-21': { name: '추석연휴', type: 'MAJOR' },
+      '2029-09-22': { name: '추석', type: 'MAJOR' },
+      '2029-09-23': { name: '추석연휴', type: 'MAJOR' },
+      // 2030
+      '2030-02-02': { name: '설연휴', type: 'MAJOR' },
+      '2030-02-03': { name: '설날', type: 'MAJOR' },
+      '2030-02-04': { name: '설연휴', type: 'MAJOR' },
+      '2030-05-09': { name: '부처님', type: 'NORMAL' },
+      '2030-09-11': { name: '추석연휴', type: 'MAJOR' },
+      '2030-09-12': { name: '추석', type: 'MAJOR' },
+      '2030-09-13': { name: '추석연휴', type: 'MAJOR' }
+    };
+
     const today = new Date();
     const todayYear = today.getFullYear();
     const todayMonth = today.getMonth();
@@ -647,6 +808,38 @@
       return `${y}-${mm}-${dd}`;
     }
 
+    function formatDateKey(dateObj) {
+      return formatKey(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+    }
+
+    function getBaseHolidayInfo(dateObj) {
+      const key = formatDateKey(dateObj);
+      const md = key.slice(5);
+      if (LUNAR_HOLIDAYS[key]) return LUNAR_HOLIDAYS[key];
+      if (FIXED_HOLIDAYS[md]) return { name: FIXED_HOLIDAYS[md], type: 'NORMAL' };
+      return null;
+    }
+
+    // 주말 공휴일 발생 시 월요일 대체휴무(1일 추가)까지 반영한 날짜별 이벤트 목록 계산
+    function getHolidayEventsForDate(dateObj) {
+      const events = [];
+      const base = getBaseHolidayInfo(dateObj);
+      if (base) {
+        events.push({ name: base.name, type: base.type, isSub: false });
+      }
+      // 월요일(1)인 경우 직전 토요일(-2), 일요일(-1)에 공휴일이 있었는지 확인
+      if (dateObj.getDay() === 1) {
+        for (const offset of [-2, -1]) {
+          const prev = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate() + offset);
+          const prevHol = getBaseHolidayInfo(prev);
+          if (prevHol) {
+            events.push({ name: '대체휴무', type: 'NORMAL', isSub: true });
+          }
+        }
+      }
+      return events;
+    }
+
     function getBaseShift(y, m, d) {
       const diffMs = Date.UTC(y, m, d) - Date.UTC(ANCHOR_DATE.getFullYear(), ANCHOR_DATE.getMonth(), ANCHOR_DATE.getDate());
       const diffDays = Math.round(diffMs / 86400000);
@@ -661,6 +854,108 @@
         return entry.shift;
       }
       return getBaseShift(y, m, d);
+    }
+
+    // 급여 산정(전월 21일 ~ 당월 20일) 잔업환산 시간 시뮬레이션
+    function calculatePayForMonth(targetYear, targetMonth) {
+      const periodStart = new Date(targetYear, targetMonth - 1, 21);
+      const periodEnd = new Date(targetYear, targetMonth, 20);
+
+      // 이월된 대체휴무 누락을 막기 위해 전월 1일부터 스캔
+      const scanStart = new Date(targetYear, targetMonth - 2, 1);
+
+      let carryQueue = 0; // 일반 휴일근무(20h)로 이월 대기 중인 일수
+      const stats = {
+        baseHours: 13,
+        nightCount: 0,
+        mOtCount: 0,
+        nOtCount: 0,
+        majorCount: 0,
+        normalHolCount: 0,
+        carryAppliedCount: 0
+      };
+
+      const cur = new Date(scanStart.getTime());
+      while (cur <= periodEnd) {
+        const y = cur.getFullYear();
+        const m = cur.getMonth();
+        const d = cur.getDate();
+        const shift = getEffectiveShift(y, m, d);
+        const events = getHolidayEventsForDate(cur);
+        const inPeriod = cur >= periodStart && cur <= periodEnd;
+
+        const isRegularWork = (shift === 'M' || shift === 'N');
+        const isOT = (shift === 'M_OT' || shift === 'N_OT');
+        const isNight = (shift === 'N' || shift === 'N_OT');
+
+        if (isNight && inPeriod) {
+          stats.nightCount++;
+        }
+
+        if (isOT) {
+          if (inPeriod) {
+            if (shift === 'M_OT') stats.mOtCount++;
+            else stats.nOtCount++;
+          }
+          // 잔업일은 공휴일 중복 불가 -> 당일 발생한 공휴일/대체휴무는 모두 이월 큐에 쌓임
+          carryQueue += events.length;
+        } else if (isRegularWork) {
+          if (events.length > 0) {
+            // 명절(MAJOR)이 포함되어 있으면 우선 적용
+            const majorIdx = events.findIndex(e => e.type === 'MAJOR');
+            if (majorIdx !== -1) {
+              if (inPeriod) stats.majorCount++;
+              // 나머지는 겹침 불가이므로 다음 정규 근무일로 이월
+              carryQueue += (events.length - 1);
+            } else {
+              if (inPeriod) stats.normalHolCount++;
+              carryQueue += (events.length - 1);
+            }
+          } else if (carryQueue > 0) {
+            // 공휴일이 없는 정규 근무일에 이월된 휴일근무(20시간) 1일 소진
+            carryQueue--;
+            if (inPeriod) {
+              stats.normalHolCount++;
+              stats.carryAppliedCount++;
+            }
+          }
+        } else {
+          // 휴무일: 당일 발생한 공휴일/대체휴무는 모두 다음 근무일로 이월
+          carryQueue += events.length;
+        }
+
+        cur.setDate(cur.getDate() + 1);
+      }
+
+      const nightHours = stats.nightCount * 4;
+      const otHours = (stats.mOtCount * 20) + (stats.nOtCount * 20);
+      const majorHours = stats.majorCount * 26;
+      const holHours = stats.normalHolCount * 20;
+      const total = stats.baseHours + nightHours + otHours + majorHours + holHours;
+
+      return { periodStart, periodEnd, stats, nightHours, otHours, majorHours, holHours, total };
+    }
+
+    function renderPayCard() {
+      const result = calculatePayForMonth(viewYear, viewMonth);
+      const ps = result.periodStart;
+      const pe = result.periodEnd;
+      const sText = `${ps.getMonth() + 1}.${String(ps.getDate()).padStart(2, '0')}`;
+      const eText = `${pe.getMonth() + 1}.${String(pe.getDate()).padStart(2, '0')}`;
+
+      document.getElementById('payPeriodText').textContent = `산정기간: ${sText} ~ ${eText}`;
+      document.getElementById('payTitleText').textContent = `${viewMonth + 1}월 25일 지급 예상 잔업환산`;
+      document.getElementById('payTotalText').innerHTML = `${result.total}<span>시간</span>`;
+
+      const st = result.stats;
+      const detailHTML = `
+        <div class="pay-detail-row"><span>기본 지급</span><strong>13시간</strong></div>
+        <div class="pay-detail-row"><span>야간 가산 (${st.nightCount}일 × 4h)</span><strong>${result.nightHours}시간</strong></div>
+        <div class="pay-detail-row"><span>잔업 고정 (M잔 ${st.mOtCount} / N잔 ${st.nOtCount} × 20h)</span><strong>${result.otHours}시간</strong></div>
+        <div class="pay-detail-row"><span>휴일근무 (${st.normalHolCount}일 × 20h, 이월 ${st.carryAppliedCount}일 포함)</span><strong>${result.holHours}시간</strong></div>
+        <div class="pay-detail-row"><span>명절근무 (${st.majorCount}일 × 26h)</span><strong>${result.majorHours}시간</strong></div>
+      `;
+      document.getElementById('payDetails').innerHTML = detailHTML;
     }
 
     function renderBadgeHTML(shift) {
@@ -687,6 +982,7 @@
     function renderCalendar() {
       document.getElementById('monthTitleText').textContent = `${viewYear}. ${String(viewMonth + 1).padStart(2, '0')}`;
       updateTodayButton();
+      renderPayCard();
 
       const grid = document.getElementById('daysGrid');
       grid.innerHTML = '';
@@ -724,6 +1020,7 @@
           cellDay = i - firstDayOfMonth + 1;
         }
 
+        const cellDateObj = new Date(cellYear, cellMonth, cellDay);
         const shift = getEffectiveShift(cellYear, cellMonth, cellDay);
         if (!isOtherMonth && counts[shift] !== undefined) {
           counts[shift]++;
@@ -731,6 +1028,7 @@
 
         const key = formatKey(cellYear, cellMonth, cellDay);
         const hasMemo = savedData[key] && savedData[key].memo && savedData[key].memo.trim() !== '';
+        const events = getHolidayEventsForDate(cellDateObj);
 
         const dow = i % 7;
         const isToday = cellYear === todayYear && cellMonth === todayMonth && cellDay === todayDate;
@@ -740,12 +1038,20 @@
         if (isOtherMonth) cell.classList.add('other-month');
         if (dow === 0) cell.classList.add('sun');
         if (dow === 6) cell.classList.add('sat');
+        if (events.some(e => !e.isSub)) cell.classList.add('holiday');
         if (isToday) cell.classList.add('today');
 
+        let holTagHTML = '';
+        if (events.length > 0) {
+          const primary = events[0];
+          holTagHTML = `<div class="hol-tag ${primary.isSub ? 'sub' : ''}">${primary.name}</div>`;
+        }
+
         cell.innerHTML = `
+          ${hasMemo ? '<div class="memo-dot"></div>' : ''}
           <div class="day-num">${cellDay}</div>
           ${renderBadgeHTML(shift)}
-          ${hasMemo ? '<div class="memo-dot"></div>' : ''}
+          ${holTagHTML}
         `;
 
         cell.addEventListener('click', () => openDayModal(cellYear, cellMonth, cellDay));
@@ -771,6 +1077,17 @@
       renderCalendar();
     }
 
+    // Pay card expand/collapse
+    const payCard = document.getElementById('payCard');
+    const payToggleHint = document.getElementById('payToggleHint');
+    payCard.addEventListener('click', () => {
+      payCard.classList.toggle('expanded');
+      payToggleHint.textContent = payCard.classList.contains('expanded')
+        ? '상세 내역 접기 ▲'
+        : '눌러서 상세 내역 보기 ▼';
+    });
+
+    // Day Modal
     const dayModal = document.getElementById('dayModal');
     const memoInput = document.getElementById('memoInput');
     const shiftOptionBtns = document.querySelectorAll('.shift-opt-btn');
@@ -783,6 +1100,15 @@
       const base = getBaseShift(y, m, d);
       const baseLabel = base === 'OFF' ? '휴' : base;
       document.getElementById('modalDateTitle').textContent = `${y}년 ${m + 1}월 ${d}일 (기본: ${baseLabel})`;
+
+      const events = getHolidayEventsForDate(new Date(y, m, d));
+      const holInfoEl = document.getElementById('modalHolidayInfo');
+      if (events.length > 0) {
+        holInfoEl.textContent = `적용 휴일: ${events.map(e => e.name).join(', ')}`;
+        holInfoEl.style.display = 'block';
+      } else {
+        holInfoEl.style.display = 'none';
+      }
 
       memoInput.value = entry.memo || '';
       updateShiftOptionUI();
@@ -825,13 +1151,14 @@
       if (e.target === dayModal) closeDayModal();
     });
 
+    // Year-Month Picker Modal
     const pickerModal = document.getElementById('pickerModal');
     const yearSelect = document.getElementById('yearSelect');
     const monthSelect = document.getElementById('monthSelect');
 
     function initPickerOptions() {
       yearSelect.innerHTML = '';
-      for (let y = todayYear - 10; y <= todayYear + 15; y++) {
+      for (let y = 2025; y <= 2030; y++) {
         const opt = document.createElement('option');
         opt.value = y;
         opt.textContent = `${y}년`;
@@ -878,6 +1205,7 @@
       renderCalendar();
     });
 
+    // Swipe gesture
     const calendarArea = document.getElementById('calendarArea');
     let touchStartX = 0;
     let touchStartY = 0;
